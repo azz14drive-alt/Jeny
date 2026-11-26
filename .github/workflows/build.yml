@@ -1,0 +1,31 @@
+name: Compilar APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extrair ZIP
+        run: unzip -o projeto.zip -d projeto
+
+      - name: Compilar APK
+        run: |
+          cd "$(dirname "$(find projeto -name gradlew -print -quit)")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aplicativo
+          path: '**/build/outputs/apk/debug/*.apk'
